@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>SofterWare × Salesforce — Marketing Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Real brand system — SofterWare (parent) + DonorPerfect (flagship). Verified from live CSS + DonorPerfect published brand guide (Pantone). */
+    --ink:#1b3149;
+    --ink-soft:#3c4c63;
+    --muted:#607089;
+    --line:#e2e8f0;
+    --bg:#ffffff;
+    --bg-cool:#f1f6fb;
+    --bg-soft:#f4f9fe;
+    /* DonorPerfect signature blue family */
+    --blue:#00b8f9;        /* DP signature blue (Pantone 298 C) */
+    --blue-deep:#0271a8;   /* readable deep blue for text/links on white */
+    --navy:#003a63;        /* DP deep navy (Pantone 534 C) */
+    /* SofterWare parent-brand — masthead / framing */
+    --sw-navy:#32485d;
+    --sw-steel:#6f94b2;
+    /* Companion / activation — SofterWare teal (var names kept as --green*) */
+    --green:#01a79d;
+    --green-deep:#017d76;
+    /* Warm accents — DonorPerfect yellow + SofterWare orange */
+    --amber:#f4ae18;       /* DP yellow (Pantone 1235 C) */
+    --coral:#f78e32;       /* SofterWare orange */
+    --coral-deep:#d9701a;
+    --lavender:#bd9fe5;    /* DP lavender (Pantone 0631 C) */
+    --radius:18px;
+    --shadow:0 10px 40px rgba(13,43,78,.08);
+    --shadow-lg:0 24px 70px rgba(13,43,78,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
+  body.locked{overflow:hidden}
+  h1,h2,h3{font-family:'Poppins',sans-serif;line-height:1.14;letter-spacing:-.01em}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 28px}
+  .eyebrow{font-family:'Inter',sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue-deep)}
+  a{color:var(--blue-deep);text-decoration:none}
+
+  /* Passcode gate */
+  #gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(1000px 500px at 80% -10%,rgba(0,184,249,.28),transparent 60%),linear-gradient(160deg,#0b2038,#003a63 55%,#01526f)}
+  .gate-card{background:#fff;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);padding:42px 40px;max-width:420px;width:100%;text-align:center}
+  .gate-mark{display:flex;align-items:center;justify-content:center;gap:9px;font-family:'Poppins';font-weight:700;font-size:18px;color:var(--sw-navy);margin-bottom:22px}
+  .gate-dot{width:12px;height:12px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px rgba(0,184,249,.18)}
+  .gate-x{color:var(--sw-steel);font-weight:500}
+  .gate-sf{color:var(--blue-deep);font-size:16px}
+  .gate-card h1{font-family:'Poppins';font-size:23px;color:var(--navy);margin-bottom:8px}
+  .gate-card p{font-size:14.5px;color:var(--ink-soft);margin-bottom:22px;line-height:1.5}
+  #gate-input{width:100%;padding:13px 16px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;font-family:'Inter';color:var(--ink);outline:none;transition:.2s}
+  #gate-input:focus{border-color:var(--blue)}
+  #gate-form button{width:100%;margin-top:12px;padding:13px 16px;border:0;border-radius:999px;background:var(--blue-deep);color:#fff;font-weight:700;font-size:15px;font-family:'Inter';cursor:pointer;transition:.2s}
+  #gate-form button:hover{background:var(--navy)}
+  #gate-err{display:none;margin-top:12px;font-size:13px;color:var(--coral-deep);font-weight:600}
+  .gate-foot{margin-top:22px;font-size:12px;color:var(--muted)}
+
+  /* Top bar */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;max-width:1060px;margin:0 auto}
+  .brandmark{display:flex;align-items:center;gap:11px;font-family:'Poppins';font-weight:700;font-size:19px;color:var(--sw-navy)}
+  .brandmark .logo{display:flex;align-items:center;gap:7px}
+  .dot{width:13px;height:13px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px rgba(0,184,249,.18)}
+  .cross{color:var(--sw-steel);font-weight:500;font-size:15px}
+  .sf{font-family:'Poppins';font-weight:600;font-size:16px;color:var(--blue-deep)}
+  .partner{font-size:13px;color:var(--muted);font-weight:500}
+
+  /* Hero */
+  .hero{background:radial-gradient(1100px 460px at 84% -12%, rgba(0,184,249,.14), transparent 60%),radial-gradient(900px 420px at 6% 6%, rgba(1,167,157,.10), transparent 58%),linear-gradient(180deg,#ffffff,#f2f8fe);padding:50px 0 70px;border-bottom:1px solid var(--line)}
+  .hero-grid{display:grid;grid-template-columns:1.28fr .9fr;gap:46px;align-items:center}
+  .hero h1{font-size:clamp(34px,5vw,55px);color:var(--navy);margin:18px 0 20px}
+  .hero h1 .accent{color:var(--green-deep)}
+  .hero p.lead{font-size:18.5px;color:var(--ink-soft);max-width:560px}
+  .hero .sub{margin-top:22px;font-size:14.5px;color:var(--muted)}
+
+  .promo-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:var(--shadow-lg);text-align:center;position:relative;overflow:hidden}
+  .promo-card::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,var(--coral),var(--amber))}
+  .promo-card .tag{display:inline-block;background:rgba(247,142,50,.14);color:var(--coral-deep);font-weight:700;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;padding:6px 13px;border-radius:999px;margin-bottom:16px}
+  .promo-card .was{font-size:15px;color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(99,114,138,.5)}
+  .promo-card .now{font-family:'Poppins';font-size:52px;font-weight:700;color:var(--navy);line-height:1;margin:2px 0 2px}
+  .promo-card .per{font-size:13px;color:var(--muted);font-weight:600}
+  .promo-card .save{margin-top:14px;font-size:13.5px;color:var(--green-deep);font-weight:700}
+  .promo-card .deadline{margin-top:6px;font-size:12.5px;color:var(--coral-deep);font-weight:600}
+  .promo-card .foot{margin-top:14px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.45}
+
+  section{padding:68px 0}
+  .section-head{max-width:740px;margin-bottom:36px}
+  .section-head h2{font-size:clamp(26px,3.3vw,37px);color:var(--navy);margin:12px 0 14px}
+  .section-head p{font-size:17px;color:var(--ink-soft)}
+
+  /* Provocation stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .stat{background:var(--bg-cool);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px}
+  .stat b{font-family:'Poppins';font-size:27px;color:var(--blue-deep);display:block;line-height:1.1}
+  .stat .lbl{font-weight:600;color:var(--ink);margin-top:10px;font-size:15px}
+  .stat .note{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+  /* Quote inline */
+  .voice{margin-top:26px;background:var(--bg-soft);border-left:4px solid var(--green);border-radius:12px;padding:20px 24px}
+  .voice p{font-size:16px;color:var(--ink);font-style:italic}
+  .voice .cite{margin-top:8px;font-size:13px;color:var(--muted);font-weight:600;font-style:normal}
+
+  /* The play — two move cards */
+  .plays{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .play{background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .play::before{content:"";position:absolute;top:0;left:0;right:0;height:5px}
+  .play.mi::before{background:linear-gradient(90deg,var(--blue),var(--blue-deep))}
+  .play.ads::before{background:linear-gradient(90deg,var(--green),var(--green-deep))}
+  .play .kicker{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .play h3{font-size:21px;margin-bottom:6px;color:var(--navy)}
+  .play .role{font-size:13px;font-weight:600;margin-bottom:14px}
+  .play.mi .role{color:var(--blue-deep)}
+  .play.ads .role{color:var(--green-deep)}
+  .play ul{list-style:none;display:grid;gap:10px}
+  .play li{position:relative;padding-left:24px;font-size:14.5px;color:var(--ink-soft)}
+  .play.mi li::before{content:"→";position:absolute;left:0;color:var(--blue-deep);font-weight:700}
+  .play.ads li::before{content:"→";position:absolute;left:0;color:var(--green-deep);font-weight:700}
+
+  /* Foundation strip */
+  .foundation{margin-top:22px;background:linear-gradient(135deg,#eef6fd,#eef7f6);border:1px solid var(--line);border-radius:20px;padding:30px 34px;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+  .foundation .badge{width:70px;height:70px;border-radius:18px;background:linear-gradient(135deg,var(--blue),var(--green));display:flex;align-items:center;justify-content:center;font-size:34px;flex:none}
+  .foundation h3{font-size:19px;margin-bottom:6px;color:var(--navy)}
+  .foundation p{font-size:15px;color:var(--ink-soft)}
+  .foundation .free{color:var(--green-deep);font-weight:700}
+
+  /* Comparison table */
+  .cmp{border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+  .cmp table{width:100%;border-collapse:collapse}
+  .cmp th,.cmp td{text-align:left;padding:15px 18px;border-bottom:1px solid var(--line);font-size:14.5px}
+  .cmp thead th{background:linear-gradient(90deg,var(--blue-deep),var(--blue));color:#fff;font-family:'Inter';font-weight:700;font-size:14px}
+  .cmp thead th:nth-child(2),.cmp thead th:nth-child(3){text-align:center;width:170px}
+  .cmp thead th.old{background:#eef1f6;color:var(--ink)}
+  .cmp tbody tr:last-child td{border-bottom:0}
+  .cmp td.feat{color:var(--ink);font-weight:500}
+  .cmp td.mark{text-align:center}
+  .cmp td.old-cell{text-align:center;color:var(--muted);font-size:13px}
+  .cmp .no{color:var(--coral-deep);font-weight:800;font-size:17px}
+  .cmp .yes{color:var(--green-deep);font-weight:800;font-size:17px}
+  .cmp .sub{font-size:11.5px;color:var(--muted);display:block;line-height:1.4;font-weight:500}
+  .cmp tbody tr:nth-child(even){background:#fafcfe}
+
+  /* MI pillars */
+  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .pillar{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;box-shadow:var(--shadow)}
+  .pillar .hd{background:linear-gradient(135deg,var(--blue),var(--blue-deep));color:#fff;padding:18px 20px;font-family:'Poppins';font-weight:600;font-size:16px;line-height:1.2}
+  .pillar .bd{padding:18px 20px;font-size:14px;color:var(--ink-soft)}
+  .agentbar{margin-top:20px;background:var(--navy);color:#fff;border-radius:16px;padding:22px 28px;display:flex;gap:16px;align-items:center}
+  .agentbar .ic{font-size:28px}
+  .agentbar b{color:#fff}
+  .agentbar p{color:rgba(255,255,255,.86);font-size:14.5px}
+  .quote{background:var(--bg-cool);border-left:4px solid var(--blue);border-radius:14px;padding:26px 30px;margin-top:22px}
+  .quote p{font-size:17px;color:var(--ink);font-style:italic;line-height:1.55}
+  .quote .hl{color:var(--blue-deep);font-style:normal;font-weight:700}
+  .quote .cite{margin-top:10px;font-size:14px;color:var(--muted);font-weight:600;font-style:normal}
+  .demorow{display:flex;gap:14px;flex-wrap:wrap;margin-top:24px}
+  .demobtn{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:14.5px;padding:13px 22px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue-deep);background:#fff;transition:.2s}
+  .demobtn:hover{background:var(--blue);color:#fff}
+  .demobtn.alt{border-color:var(--green);color:var(--green-deep)}
+  .demobtn.alt:hover{background:var(--green);color:#fff}
+
+  /* Calculator */
+  .calc{background:var(--navy);border-radius:24px;padding:40px 44px;color:#fff;box-shadow:var(--shadow-lg)}
+  .calc h3{color:#fff;font-size:24px;margin-bottom:8px}
+  .calc .intro{color:rgba(255,255,255,.8);font-size:15px;max-width:640px;margin-bottom:30px}
+  .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:38px;align-items:center}
+  .ctrl{margin-bottom:26px}
+  .ctrl label{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600;color:rgba(255,255,255,.9);margin-bottom:10px}
+  .ctrl label .val{font-family:'Poppins';font-size:19px;color:#fff;font-weight:700}
+  input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:999px;background:rgba(255,255,255,.22);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--amber);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);border:3px solid #fff}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--amber);cursor:pointer;border:3px solid #fff}
+  .ctrl .hint{font-size:12px;color:rgba(255,255,255,.55);margin-top:8px}
+  .result{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:30px;text-align:center}
+  .result .rlabel{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.65);font-weight:600}
+  .result .rbig{font-family:'Poppins';font-size:52px;font-weight:700;color:var(--amber);line-height:1.05;margin:8px 0}
+  .result .rsub{font-size:14px;color:rgba(255,255,255,.82)}
+  .result .ratio{margin-top:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,.16)}
+  .result .ratio b{font-family:'Poppins';font-size:30px;color:#fff;display:block;line-height:1}
+  .result .ratio span{font-size:13px;color:rgba(255,255,255,.7)}
+  .calc .disclaimer{margin-top:26px;font-size:12px;color:rgba(255,255,255,.55);line-height:1.55}
+
+  /* Pricing band */
+  .pricing{background:var(--bg-cool);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .pricebox{display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:22px;padding:36px 40px;box-shadow:var(--shadow)}
+  .pricebox .left h3{font-size:23px;color:var(--navy);margin-bottom:10px}
+  .pricebox .left p{font-size:15px;color:var(--ink-soft);margin-bottom:8px}
+  .pricebox .note{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+  .pricestack{text-align:center;border-left:1px solid var(--line);padding-left:34px}
+  .pricestack .was{font-size:17px;color:var(--muted);text-decoration:line-through}
+  .pricestack .now{font-family:'Poppins';font-size:46px;font-weight:700;color:var(--green-deep);line-height:1;margin:4px 0}
+  .pricestack .per{font-size:13px;color:var(--muted);font-weight:600}
+  .pricestack .badge{display:inline-block;margin-top:12px;background:var(--coral);color:#fff;font-weight:700;font-size:12.5px;padding:6px 14px;border-radius:999px}
+
+  /* Roadmap */
+  .reassure{display:flex;gap:14px;align-items:center;justify-content:center;text-align:center;background:#eef8f1;border:1px solid #cbe9d7;border-radius:14px;padding:16px 22px;margin-bottom:36px;font-size:14.5px;color:#1f6e4f;max-width:880px;margin-left:auto;margin-right:auto}
+  .reassure b{color:#155e42}
+  .roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .phase{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 24px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .phase .when{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+  .phase .when .no{width:24px;height:24px;border-radius:50%;background:var(--coral);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Poppins';font-size:13px;flex:none}
+  .phase:nth-child(2) .when .no{background:var(--blue)}
+  .phase:nth-child(3) .when .no{background:var(--green)}
+  .phase h3{font-size:18px;margin-bottom:4px;color:var(--navy)}
+  .phase .tagline{font-size:13px;color:var(--coral-deep);font-weight:600;margin-bottom:14px}
+  .phase:nth-child(2) .tagline{color:var(--blue-deep)}
+  .phase:nth-child(3) .tagline{color:var(--green-deep)}
+  .phase ul{list-style:none;display:grid;gap:9px;margin:0}
+  .phase li{position:relative;padding-left:20px;font-size:13.5px;color:var(--ink-soft)}
+  .phase li::before{content:"›";position:absolute;left:2px;color:var(--muted);font-weight:800}
+  .phase.now{border-color:rgba(247,142,50,.4);box-shadow:0 12px 34px rgba(247,142,50,.1)}
+
+  /* Proof */
+  .payoff{background:var(--bg-cool);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .proof{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .proof-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 22px;display:flex;align-items:center;gap:16px;box-shadow:var(--shadow)}
+  .proof-card .big{font-family:'Poppins';font-size:30px;color:var(--blue-deep);line-height:1;flex:none}
+  .proof-card .txt strong{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+  .proof-card .txt span{font-size:13.5px;color:var(--muted)}
+  .proof-note{text-align:center;font-size:12.5px;color:var(--muted);margin-top:16px}
+
+  /* Phase 2 note */
+  .future-note{background:var(--bg-soft);border:1px dashed var(--line);border-radius:var(--radius);padding:26px 30px;display:flex;gap:18px;align-items:flex-start;margin-top:40px}
+  .future-note .ic{font-size:26px}
+  .future-note h4{font-family:'Inter';font-weight:700;font-size:16px;margin-bottom:5px;color:var(--navy)}
+  .future-note p{font-size:14.5px;color:var(--ink-soft)}
+
+  /* CTA */
+  .cta{background:linear-gradient(135deg,var(--blue),var(--blue-deep));color:#fff;border-radius:26px;padding:52px 48px;text-align:center;box-shadow:var(--shadow-lg)}
+  .cta h2{color:#fff;font-size:clamp(26px,3.4vw,36px);margin-bottom:14px}
+  .cta p{color:rgba(255,255,255,.92);font-size:17px;max-width:600px;margin:0 auto 28px}
+  .btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:15px;padding:15px 28px;border-radius:999px;transition:.2s}
+  .btn-primary{background:#fff;color:var(--blue-deep)}
+  .btn-primary:hover{transform:translateY(-2px)}
+  .btn-ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4)}
+  .btn-ghost:hover{background:rgba(255,255,255,.26)}
+  .contacts{margin-top:26px;font-size:14px;color:rgba(255,255,255,.9);line-height:1.7}
+  .contacts a{color:#fff;text-decoration:underline;text-underline-offset:2px}
+
+  footer{padding:40px 0 60px;text-align:center}
+  .prepared{display:inline-flex;align-items:center;gap:12px;background:var(--bg-cool);border:1px solid var(--line);border-radius:16px;padding:16px 24px;font-size:14px;color:var(--ink-soft)}
+  .prepared b{color:var(--ink)}
+  .govern{font-size:12.5px;color:var(--muted);max-width:720px;margin:22px auto 0;line-height:1.6}
+
+  @media(max-width:860px){
+    .hero-grid{grid-template-columns:1fr;gap:32px}
+    .promo-card{max-width:360px;margin:0 auto}
+    .stats,.plays,.pillars,.proof,.roadmap,.calc-grid,.pricebox{grid-template-columns:1fr}
+    .foundation{grid-template-columns:1fr;text-align:center}
+    .foundation .badge{margin:0 auto}
+    .pricestack{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:24px}
+    .calc{padding:30px 24px}
+    .cmp{overflow-x:auto}
+  }
+</style>
+</head>
+<body id="top">
+
+<!-- PASSCODE GATE -->
+<div id="gate">
+  <div class="gate-card">
+    <div class="gate-mark"><span class="gate-dot"></span> SofterWare <span class="gate-x">×</span> <span class="gate-sf">Salesforce</span></div>
+    <h1>Confidential overview</h1>
+    <p>This page was prepared for SofterWare. Enter the passcode Robbie shared with you to continue.</p>
+    <form id="gate-form">
+      <input id="gate-input" type="password" placeholder="Passcode" autocomplete="off" autofocus>
+      <button type="submit">View overview</button>
+      <div id="gate-err">That passcode didn't match — please try again.</div>
+    </form>
+    <div class="gate-foot">Prepared by Robbie Sasson · Salesforce Marketing Cloud</div>
+  </div>
+</div>
+<script>
+(function(){
+  /* ─────────────────────────────────────────────────────────────
+     PASSCODE — change the value below to whatever you share with
+     Anthony (case-insensitive). Keep the quotes.
+     ───────────────────────────────────────────────────────────── */
+  var PASSCODE = "MIjuly2026";
+
+  var gate  = document.getElementById('gate');
+  var form  = document.getElementById('gate-form');
+  var input = document.getElementById('gate-input');
+  var err   = document.getElementById('gate-err');
+  document.body.classList.add('locked');
+  function unlock(){ gate.style.display='none'; document.body.classList.remove('locked'); }
+  if (sessionStorage.getItem('sw_unlocked') === '1'){ unlock(); }
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (input.value.trim().toLowerCase() === PASSCODE.toLowerCase()){
+      sessionStorage.setItem('sw_unlocked','1');
+      unlock();
+    } else {
+      err.style.display='block';
+      input.value='';
+      input.focus();
+    }
+  });
+})();
+</script>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="brandmark">
+    <span class="logo"><span class="dot"></span> SofterWare</span>
+    <span class="cross">×</span>
+    <span class="sf">Salesforce</span>
+  </div>
+  <div class="partner">Prepared for SofterWare · Confidential</div>
+</div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">A perspective on your advertising engine</span>
+      <h1>You spend <span class="accent">~$2M a year</span> on ads. You can see the first click — and almost nothing after it.</h1>
+      <p class="lead">DonorPerfect's paid media is growing every quarter, but attribution stops at first-touch, aftermarket revenue can't be traced back to what drove it, and optimizing means waiting for a manual monthly report. Marketing Intelligence turns that spend into a measurable, self-optimizing engine — built on Salesforce's Tableau foundation (Tableau Semantics and Tableau Next).</p>
+      <p class="sub">Built from your own words across our June conversations — a starting point for a working session, not a pitch.</p>
+    </div>
+    <div class="promo-card">
+      <span class="tag">July window · adoption promo</span>
+      <div class="was">$120,000 / yr list</div>
+      <div class="now">$24,000</div>
+      <div class="per">Marketing Intelligence license · per year</div>
+      <div class="save">80% off — through July 31 only</div>
+      <div class="deadline">A one-month Salesforce promotion</div>
+      <div class="foot">License figure shown is the platform cost. Implementation and usage are scoped separately as the next step.</div>
+    </div>
+  </div>
+</header>
+
+<!-- PROVOCATION -->
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">What we heard from you</span>
+      <h2>The spend is scaling. The line of sight isn't.</h2>
+      <p>Across our two June calls and your follow-up on advertising, a consistent picture emerged: a sophisticated team running a serious paid-media program through tools that can't show the full story — so budget decisions lean on partial data and a lot of manual effort.</p>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <b>~$2M / yr</b>
+        <div class="lbl">Paid media, and growing</div>
+        <div class="note">Google, Meta, LinkedIn, Reddit, Bing, G2, Capterra — DonorPerfect brand.</div>
+      </div>
+      <div class="stat">
+        <b>First-touch only</b>
+        <div class="lbl">How far attribution reaches</div>
+        <div class="note">"We can see range of constituents and their first-touch lead source, but that is kind of it."</div>
+      </div>
+      <div class="stat">
+        <b>Monthly &amp; manual</b>
+        <div class="lbl">Reporting and optimization cadence</div>
+        <div class="note">Reports kludged together across GA4, Looker Studio and B2BMA; adjustments happen after the fact.</div>
+      </div>
+    </div>
+
+    <div class="voice">
+      <p>"Multi-source attribution vs. multi-touch campaign attribution is incredibly important to us… another good example is how to tie client aftermarket sales to campaigns properly — whether they're content-driven or promotions/sales-led. We can cobble things together and kind of sort of do this, but it is very manual."</p>
+      <div class="cite">— Anthony, on the reporting you wish you had today</div>
+    </div>
+  </div>
+</section>
+
+<!-- THE PLAY -->
+<section style="padding-top:8px">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">The opportunity — Agentic Advertising</span>
+      <h2>Two moves make every ad dollar measurable and self-optimizing.</h2>
+      <p>Marketing Intelligence answers the questions you keep asking; Data 360 Ad Audiences turns your unified data into better-targeted, cleanly-suppressed activation across the exact channels you run today. Together they close the loop from ad click to closed revenue.</p>
+    </div>
+
+    <div class="plays">
+      <div class="play mi">
+        <div class="kicker">Move 1 · The hero</div>
+        <h3>Marketing Intelligence</h3>
+        <div class="role">Measure &amp; optimize the $2M</div>
+        <ul>
+          <li>Multi-source <em>and</em> multi-touch attribution across the full lifecycle — click → conversion → revenue</li>
+          <li>Tie aftermarket / add-on sales back to the campaign that drove them — content-led vs. promotion-led</li>
+          <li>Compare how a segment performs in paid vs. email — not just first-touch source</li>
+          <li>Ask in plain English: "which campaign drove the most closed sales last quarter?" — no report-building</li>
+          <li>A Paid Media Optimization agent (Beta) that flags underperforming spend against your thresholds and surfaces pause recommendations — with optional auto-pause</li>
+          <li>Built on Salesforce's Tableau foundation — Tableau Semantics and Tableau Next</li>
+        </ul>
+      </div>
+      <div class="play ads">
+        <div class="kicker">Move 2 · The companion</div>
+        <h3>Data 360 Ad Audiences</h3>
+        <div class="role">Activate the same unified data</div>
+        <ul>
+          <li>Build segments with clicks, not SQL — from identity-resolved, unified profiles</li>
+          <li>Clean customer-vs-prospect suppression — no more brute-force account-ID import lists</li>
+          <li>Activate to Google, Meta, LinkedIn, Amazon Ads, TikTok, Snapchat, Pinterest and X — plus DV360 and Amazon DSP — from one place</li>
+          <li>Push events to the Meta Conversions API for better optimization and match rates</li>
+          <li>Tap Data Clean Rooms for privacy-safe enrichment — without moving your data</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="foundation">
+      <div class="badge">🧩</div>
+      <div>
+        <h3>The foundation is already yours — at no added license cost.</h3>
+        <p>Marketing Intelligence unlocks the <strong>Agentforce Marketing / Marketing Cloud Next foundation</strong> through permission-set licensing on what you already own — and you already hold the <span class="free">$0 Data Cloud Foundations and Provisioning SKUs</span>. The runway is paid for. No rip-and-replace: Account Engagement keeps running exactly as it does today.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section class="payoff">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Today vs. with Marketing Intelligence</span>
+      <h2>The same questions — finally answerable.</h2>
+      <p>Nothing here asks your team to work differently. It removes the manual workarounds you've built to compensate for tools that were never designed to see across channels.</p>
+    </div>
+    <div class="cmp">
+      <table>
+        <thead>
+          <tr>
+            <th>What you're trying to do</th>
+            <th class="old">Today</th>
+            <th>With Marketing Intelligence</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="feat">Credit both the partner source <em>and</em> the content piece<span class="sub">Multi-source attribution</span></td>
+            <td class="old-cell"><span class="no">✕</span><span class="sub">Forced to pick one</span></td>
+            <td class="mark"><span class="yes">✓</span></td>
+          </tr>
+          <tr>
+            <td class="feat">Tie aftermarket / add-on revenue to the campaign that drove it</td>
+            <td class="old-cell"><span class="no">✕</span><span class="sub">Manual, "sort of"</span></td>
+            <td class="mark"><span class="yes">✓</span></td>
+          </tr>
+          <tr>
+            <td class="feat">See which segments perform best in paid vs. email</td>
+            <td class="old-cell"><span class="no">✕</span><span class="sub">First-touch only</span></td>
+            <td class="mark"><span class="yes">✓</span></td>
+          </tr>
+          <tr>
+            <td class="feat">Answer "which campaign drove revenue?" on demand</td>
+            <td class="old-cell"><span class="no">✕</span><span class="sub">Manual report build</span></td>
+            <td class="mark"><span class="yes">✓</span><span class="sub">Plain-English query</span></td>
+          </tr>
+          <tr>
+            <td class="feat">Catch and correct underperforming spend quickly</td>
+            <td class="old-cell"><span class="no">✕</span><span class="sub">Monthly review</span></td>
+            <td class="mark"><span class="yes">✓</span><span class="sub">Agent flags + pause rec.</span></td>
+          </tr>
+          <tr>
+            <td class="feat">One cross-channel view of owned + paid performance</td>
+            <td class="old-cell"><span class="no">✕</span><span class="sub">GA4 + Looker + B2BMA</span></td>
+            <td class="mark"><span class="yes">✓</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="proof-note">Capability mapping per Salesforce product documentation. Specifics to be confirmed against your data model in the working session.</p>
+  </div>
+</section>
+
+<!-- MI SPOTLIGHT -->
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">A closer look — Marketing Intelligence</span>
+      <h2>Turn marketing data into a competitive advantage.</h2>
+      <p>Pre-built workflows ingest, harmonize, and analyze performance across channels — surfacing in-flight insights that cut wasted spend and prove ROI, so your team spends its time on results instead of assembling reports.</p>
+    </div>
+    <div class="pillars">
+      <div class="pillar"><div class="hd">Unify cross-channel performance</div><div class="bd">Connect owned and paid analysis in one view to build high-impact strategies — across every platform you run.</div></div>
+      <div class="pillar"><div class="hd">Activate autonomous insights</div><div class="bd">Make immediate, budget-saving adjustments with agents that optimize live campaigns — not next month's report.</div></div>
+      <div class="pillar"><div class="hd">Prove the impact of every dollar</div><div class="bd">Track the full lifecycle, from click to conversion to closed revenue, to attribute marketing ROI with confidence.</div></div>
+    </div>
+
+    <div class="agentbar">
+      <span class="ic">⚡</span>
+      <p><b>Paid Media Optimization agent (Beta):</b> continuously monitors your paid campaigns, flags low performers against your thresholds, and surfaces pause recommendations you action in a click — with optional automatic pausing. It turns "we review it monthly" into near-real-time budget protection across a growing $2M program.</p>
+    </div>
+
+    <div class="quote">
+      <p>"What used to take me <span class="hl">4–5 hours</span> — just answering 'how many new subscribers do we have this year?' — now takes <span class="hl">a few clicks</span>. With Marketing Intelligence, that data is right at my fingertips."</p>
+      <div class="cite">— Matt Patson, Rawlings</div>
+    </div>
+
+    <div class="demorow">
+      <a class="demobtn" href="https://www.salesforce.com/marketing/conf/demos/intelligence/" target="_blank" rel="noopener">▶ Watch the Marketing Intelligence demo</a>
+      <a class="demobtn alt" href="https://www.youtube.com/watch?v=fmXSY0XjpcM" target="_blank" rel="noopener">▶ See Data 360 Ad Audiences in action</a>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section style="padding-top:8px">
+  <div class="wrap">
+    <div class="calc">
+      <h3>What could clearer attribution be worth?</h3>
+      <p class="intro">A rough, directional model — not a quote. Drag the sliders to see how even modest recovery on a $2M program compares to the $24K promo license. Real figures get built with your team in the working session.</p>
+      <div class="calc-grid">
+        <div>
+          <div class="ctrl">
+            <label>Annual paid media spend <span class="val" id="spendVal">$2,000,000</span></label>
+            <input type="range" id="spend" min="500000" max="4000000" step="100000" value="2000000">
+            <div class="hint">You told us ~$2M and growing.</div>
+          </div>
+          <div class="ctrl">
+            <label>Spend that's hard to attribute or optimize today <span class="val" id="wasteVal">25%</span></label>
+            <input type="range" id="waste" min="10" max="40" step="1" value="25">
+            <div class="hint">Directional industry range for programs without cross-channel attribution.</div>
+          </div>
+          <div class="ctrl">
+            <label>Share you could reclaim with attribution + an optimization agent <span class="val" id="recoverVal">40%</span></label>
+            <input type="range" id="recover" min="10" max="70" step="5" value="40">
+            <div class="hint">How much of that blind spend better visibility helps you redirect.</div>
+          </div>
+        </div>
+        <div class="result">
+          <div class="rlabel">Estimated annual spend reclaimed</div>
+          <div class="rbig" id="recovered">$200,000</div>
+          <div class="rsub">redirected from waste to working budget — every year</div>
+          <div class="ratio">
+            <b id="ratio">8.3×</b>
+            <span>return vs. the $24,000 promo license</span>
+          </div>
+        </div>
+      </div>
+      <p class="disclaimer">⚠ Illustrative only. All three inputs are adjustable assumptions, not measured SofterWare figures — we haven't yet confirmed your CAC, conversion, or channel efficiency. This model exists to frame scale, not to promise a number. We'll replace these with your real data on the call.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">The commercial picture</span>
+      <h2>A one-month window on the license.</h2>
+      <p>Salesforce is running a short promotion to accelerate adoption. It applies to the Marketing Intelligence license and closes July 31.</p>
+    </div>
+    <div class="pricebox">
+      <div class="left">
+        <h3>Marketing Intelligence license</h3>
+        <p>The platform that unifies your cross-channel performance, attribution, and the optimization agent — on Salesforce's Tableau foundation (Tableau Semantics and Tableau Next).</p>
+        <p>The enabling Agentforce Marketing / Data Cloud foundation is unlocked at <strong>no added license cost</strong> on assets you already hold.</p>
+        <div class="note">Implementation and ongoing usage (consumption) are scoped separately — sized together with you as the next step, so there are no surprises. Figures other than the promo pricing shown on this page are directional pending that scoping.</div>
+      </div>
+      <div class="pricestack">
+        <div class="was">$120,000 / yr</div>
+        <div class="now">$24,000</div>
+        <div class="per">per year · license</div>
+        <div class="badge">80% off · ends July 31</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">How we'd sequence it — no disruption</span>
+      <h2>Start where the return is clearest. Everything you run today keeps running.</h2>
+      <p>You capture value on the advertising side first, then bring in a certified partner for the deeper architecture — at your pace, with Account Engagement fully intact throughout.</p>
+    </div>
+
+    <div class="reassure">
+      <span>🛡️</span>
+      <span>Account Engagement and every list, template, and journey you rely on keep running in parallel — <b>nothing gets switched off</b>, and there's no disruption to live advertising.</span>
+    </div>
+
+    <div class="roadmap">
+      <div class="phase now">
+        <div class="when"><span class="no">1</span> Now · July</div>
+        <h3>Lock the advertising quick win</h3>
+        <div class="tagline">Value where it's clearest, on the promo</div>
+        <ul>
+          <li>Secure the <strong>Marketing Intelligence license at $24K</strong> before July 31</li>
+          <li>Unify paid + owned performance; turn on multi-source attribution</li>
+          <li>Foundation + Data Cloud unlocked at no added license cost</li>
+          <li>Account Engagement keeps running — zero disruption</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="when"><span class="no">2</span> Following weeks</div>
+        <h3>Deeper architecture with a partner</h3>
+        <div class="tagline">The sync &amp; segmentation fixes</div>
+        <ul>
+          <li>Bring in Sercante for a health check into your systems</li>
+          <li>Solve account-level suppression, dynamic lists, and the sync backlog on unified data</li>
+          <li>Retire the manual account-ID import workarounds</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="when"><span class="no">3</span> As you scale</div>
+        <h3>Full agentic marketing</h3>
+        <div class="tagline">One brand, one brain</div>
+        <ul>
+          <li>Ad Audiences activation across every channel with clean suppression</li>
+          <li>Agents build, segment, and launch campaigns from natural language</li>
+          <li>Explore SMS, deeper profiles, and the Qualified/Piper signal layer</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROOF -->
+<section class="payoff" style="padding-top:56px;padding-bottom:56px">
+  <div class="wrap">
+    <div class="proof">
+      <div class="proof-card">
+        <div class="big">60%</div>
+        <div class="txt"><strong>UChicago Medicine</strong><span>Conversion rate on one campaign, on unified data (Data 360)</span></div>
+      </div>
+      <div class="proof-card">
+        <div class="big">2 days</div>
+        <div class="txt"><strong>Formula 1</strong><span>To activate a new marketing data source — down from eight weeks (Data 360)</span></div>
+      </div>
+      <div class="proof-card">
+        <div class="big">2,000%+</div>
+        <div class="txt"><strong>FedEx</strong><span>ROI reactivating dormant customers on Data 360 — campaigns deployed in minutes, not weeks</span></div>
+      </div>
+    </div>
+    <p class="proof-note">Salesforce customer results across industries — indicative of what unified data and AI unlock, not a guarantee of specific outcomes.</p>
+  </div>
+</section>
+
+<!-- PHASE 2 NOTE + CTA -->
+<section style="padding-top:56px">
+  <div class="wrap">
+    <div class="future-note">
+      <span class="ic">🌱</span>
+      <div>
+        <h4>The rest of your list isn't forgotten — it's Phase 2</h4>
+        <p>The sync queue, dynamic lists, account-level suppression, and the custom-object walls you walked us through are real, and they're best solved on unified data with a partner architecting it. We've deliberately kept this page focused on the fastest, highest-confidence win so we don't overload a July timeline. The deeper work picks up right after.</p>
+      </div>
+    </div>
+
+    <div class="cta" style="margin-top:44px">
+      <h2>Worth 30 minutes early next week?</h2>
+      <p>Lautaro can walk your team through Marketing Intelligence live — it's a straightforward demo — and we'll pressure-test the numbers on this page against your real data. If it holds up, we can lock the July pricing now and set an activation date that works for you.</p>
+      <div class="btns">
+        <a class="btn btn-primary" href="mailto:rsasson@salesforce.com?subject=SofterWare%20%C3%97%20Salesforce%20%E2%80%94%20Marketing%20Intelligence&body=Hi%20Robbie%2C%20saw%20the%20overview%20%E2%80%94%20let's%20grab%2030%20minutes%20next%20week.">✉️ Grab a time next week</a>
+        <a class="btn btn-ghost" href="#top">Revisit the overview</a>
+      </div>
+      <div class="contacts">
+        <strong>Robbie Sasson</strong> · Marketing Cloud Account Executive · <a href="mailto:rsasson@salesforce.com">rsasson@salesforce.com</a><br>
+        with <strong>Giulia Zolezzi</strong> · Core Account Executive · and <strong>Lautaro Morano</strong> · Marketing Cloud Solution Engineer
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="prepared">
+      <span class="dot"></span>
+      <span>Prepared for <b>SofterWare / DonorPerfect</b> by <b>Robbie Sasson</b>, Salesforce Marketing Cloud</span>
+    </div>
+    <p class="govern">Every solution described here would be configured within SofterWare's existing security, data, and governance requirements. This overview reflects our conversations to date and is intended to start a working session; the $120K list / $24K promo / July 31 figures are confirmed, and all other figures are directional or illustrative where noted and will be validated against your data. Product capabilities follow current Salesforce documentation. Nothing here constitutes a commercial offer.</p>
+  </div>
+</footer>
+
+<script>
+  const spend = document.getElementById('spend');
+  const waste = document.getElementById('waste');
+  const recover = document.getElementById('recover');
+  const spendVal = document.getElementById('spendVal');
+  const wasteVal = document.getElementById('wasteVal');
+  const recoverVal = document.getElementById('recoverVal');
+  const recovered = document.getElementById('recovered');
+  const ratio = document.getElementById('ratio');
+  const LICENSE = 24000;
+  const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+
+  function update(){
+    const s = +spend.value, w = +waste.value/100, r = +recover.value/100;
+    const reclaimed = s * w * r;
+    spendVal.textContent = fmt(s);
+    wasteVal.textContent = waste.value + '%';
+    recoverVal.textContent = recover.value + '%';
+    recovered.textContent = fmt(reclaimed);
+    ratio.textContent = (reclaimed / LICENSE).toFixed(reclaimed/LICENSE >= 10 ? 0 : 1) + '×';
+  }
+  [spend, waste, recover].forEach(el => el.addEventListener('input', update));
+  update();
+</script>
+
+</body>
+</html>
